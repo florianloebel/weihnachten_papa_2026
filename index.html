@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frohe Weihnachten, Papa! – Dein Higgsfield Pro Gutschein</title>
+    <!-- Tailwind CSS für modernes, responsives Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cinema: {
+                            bg: '#06080f',
+                            card: 'rgba(17, 24, 39, 0.65)',
+                            gold: '#f5c56b',
+                            goldDark: '#d99b26',
+                            neon: '#8b5cf6',
+                            cyan: '#38bdf8',
+                        }
+                    },
+                    animation: {
+                        'shimmer': 'shimmer 3s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Tiefes, edles Kinotrailer-Theme mit sanften Lichthöfen */
+        body {
+            background-color: #06080f;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 30%, rgba(245, 197, 107, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.10) 0%, transparent 50%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hintergrund-Canvas für Schneeflocken/Lichtpartikel & Konfetti */
+        #bg-canvas, #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #bg-canvas { z-index: 0; }
+        #confetti-canvas { z-index: 50; }
+
+        /* Glassmorphism-Karte mit feinem Gold-Verlauf im Rand */
+        .voucher-card {
+            background: linear-gradient(145deg, rgba(20, 26, 40, 0.85), rgba(10, 14, 24, 0.92));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(245, 197, 107, 0.28);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.7),
+                0 0 40px -10px rgba(245, 197, 107, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* Goldener Glanz-Text */
+        .text-gold-gradient {
+            background: linear-gradient(90deg, #f5c56b 0%, #fff1cc 35%, #d99b26 70%, #f5c56b 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 5s linear infinite;
+        }
+
+        /* Schimmernder Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #f5c56b 0%, #e0a63b 50%, #d49422 100%);
+            box-shadow: 0 10px 25px -5px rgba(245, 197, 107, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(245, 197, 107, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+        .btn-gold:active {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        /* Weiche Aufklapp-Animation für den Einlöse-Bereich */
+        .reveal-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform: translateY(12px);
+            transition: max-height 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.5s ease,
+                        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-content.open {
+            max-height: 900px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Toast Benachrichtigung */
+        #toast {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-cinema-gold/30 selection:text-cinema-gold">
+
+    <!-- Hintergrund-Partikel (Schnee / Funken) -->
+    <canvas id="bg-canvas"></canvas>
+    <!-- Vordergrund-Canvas für Konfetti-Explosion -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Hauptcontainer (Mobile-First, zentriert) -->
+    <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10 sm:py-16">
+        <div class="w-full max-w-md sm:max-w-lg mx-auto">
+
+            <!-- Oberer Badge / Kinotrailer-Header -->
+            <div class="flex justify-center mb-6">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-cinema-gold/30 backdrop-blur-md text-xs sm:text-sm font-medium tracking-widest uppercase text-cinema-gold shadow-lg">
+                    <span class="w-2 h-2 rounded-full bg-cinema-gold animate-pulse"></span>
+                    Weihnachts-Special 2026
+                </div>
+            </div>
+
+            <!-- Intro-Begrüßung -->
+            <header class="text-center mb-8 sm:mb-10">
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3 text-white drop-shadow-sm">
+                    Frohe Weihnachten, <span class="text-gold-gradient">Papa!</span>
+                </h1>
+                <p class="text-slate-300 text-base sm:text-lg font-light leading-relaxed max-w-md mx-auto">
+                    Für deine nächste große KI-Filmproduktion – alles Gute zu Weihnachten!
+                </p>
+            </header>
+
+            <!-- Die edle digitale Gutscheinkarte -->
+            <section class="voucher-card rounded-3xl p-6 sm:p-8 relative overflow-hidden animate-float">
+                <!-- Dekorative Lichtakzente innerhalb der Karte -->
+                <div class="absolute -top-24 -right-24 w-48 h-48 bg-cinema-neon/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-cinema-gold/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Gutschein-Kopfzeile -->
+                <div class="relative flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+                    <div class="flex items-center gap-2.5">
+                        <!-- Filmklappen-Icon (Inline SVG) -->
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cinema-gold/20 to-cinema-neon/20 border border-cinema-gold/40 flex items-center justify-center text-cinema-gold">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+                            </svg>
+                        </div>
+                        <span class="text-xs sm:text-sm font-semibold tracking-[0.25em] text-cinema-gold uppercase">Gutschein</span>
+                    </div>
+                    <span class="text-xs text-slate-400 font-mono">#XMAS-2026</span>
+                </div>
+
+                <!-- Hauptinhalt des Gutscheins -->
+                <div class="relative text-center py-2">
+                    <p class="text-xs uppercase tracking-[0.2em] text-cinema-cyan font-semibold mb-2">Exklusives KI-Paket</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-3">
+                        3 Monate<br>
+                        <span class="text-gold-gradient">Higgsfield Pro</span>
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base font-normal max-w-xs mx-auto leading-relaxed">
+                        Unbegrenzte Kreativität &amp; KI-Videogenerierung
+                    </p>
+                </div>
+
+                <!-- Trennlinie mit Ticket-Optik -->
+                <div class="relative flex items-center my-7">
+                    <div class="w-4 h-8 bg-[#06080f] rounded-r-full -ml-6 sm:-ml-8 border-r border-t border-b border-cinema-gold/20"></div>
+                    <div class="flex-1 border-t border-dashed border-white/15 mx-2"></div>
+                    <div class="w-4 h-8 bg-[#06080f] rounded-l-full -mr-6 sm:-mr-8 border-l border-t border-b border-cinema-gold/20"></div>
+                </div>
+
+                <!-- Interaktiver Einlösen-Button -->
+                <div class="relative text-center">
+                    <button id="redeem-btn" type="button" class="btn-gold w-full py-4 px-6 rounded-2xl text-slate-950 font-bold text-base sm:text-lg tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                        </svg>
+                        <span id="redeem-btn-text">Gutschein jetzt einlösen</span>
+                    </button>
+                </div>
+
+                <!-- Aufklappbarer Bereich mit Details & Code -->
+                <div id="details-panel" class="reveal-content">
+                    <div class="mt-6 pt-6 border-t border-white/10 space-y-5">
+                        
+                        <!-- Was ist enthalten -->
+                        <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                            <h3 class="text-xs font-bold uppercase tracking-widest text-cinema-gold mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Was ist enthalten
+                            </h3>
+                            <p class="text-slate-200 text-sm leading-relaxed">
+                                <strong>3 Monate Higgsfield Pro</strong> + gemeinsame Einrichtung &amp; deine erste eigene Video-Session bei Kaffee und Plätzchen.
+                            </p>
+                        </div>
+
+                        <!-- Zugang / Code Block -->
+                        <div class="bg-slate-900/80 rounded-2xl p-4 border border-cinema-gold/25">
+                            <p class="text-xs text-slate-400 mb-2">Dein persönlicher Gutschein-Code:</p>
+                            <div class="flex items-center justify-between gap-2 bg-black/40 rounded-xl px-3.5 py-2.5 border border-white/10">
+                                <code id="voucher-code" class="text-sm sm:text-base font-mono font-bold text-cinema-gold tracking-wider select-all">XMAS-HIGGSFIELD-2026</code>
+                                <button id="copy-btn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-medium text-white transition cursor-pointer" title="Code kopieren">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                                    </svg>
+                                    Kopieren
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+                                <span class="text-cinema-gold font-medium">Hinweis:</span> Wir richten das Abo direkt zusammen ein – die Rechnung geht natürlich komplett auf mich!
+                            </p>
+                        </div>
+
+                        <!-- Direkter Link zu Higgsfield AI -->
+                        <a href="https://higgsfield.ai" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                            <span>Zu Higgsfield AI</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cinema-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fußzeile -->
+            <footer class="text-center mt-8 text-xs text-slate-500">
+                Mit viel Liebe &amp; Vorfreude auf deine ersten KI-Meisterwerke ✨
+            </footer>
+        </div>
+    </main>
+
+    <!-- Toast-Benachrichtigung beim Kopieren -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900/95 border border-cinema-gold/50 text-cinema-gold text-sm font-medium shadow-2xl flex items-center gap-2 opacity-0 translate-y-4 pointer-events-none">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+        </svg>
+        Kopiert!
+    </div>
+
+    <script>
+        /**
+         * 1. Hintergrund-Canvas: Sanft schwebende Lichtpartikel / Schneeflocken
+         */
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let bgParticles = [];
+
+        function resizeCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function initBgParticles() {
+            bgParticles = [];
+            const count = Math.min(Math.floor(window.innerWidth / 18), 70);
+            for (let i = 0; i < count; i++) {
+                const isGold = Math.random() > 0.65;
+                bgParticles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    r: Math.random() * 2.2 + 0.8,
+                    speedY: Math.random() * 0.45 + 0.15,
+                    speedX: (Math.random() - 0.5) * 0.25,
+                    alpha: Math.random() * 0.55 + 0.15,
+                    color: isGold ? '245, 197, 107' : '226, 232, 240'
+                });
+            }
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            for (const p of bgParticles) {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                if (p.y > bgCanvas.height + 5) {
+                    p.y = -5;
+                    p.x = Math.random() * bgCanvas.width;
+                }
+                if (p.x > bgCanvas.width + 5) p.x = -5;
+                if (p.x < -5) p.x = bgCanvas.width + 5;
+
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
+                bgCtx.fill();
+            }
+            requestAnimationFrame(animateBg);
+        }
+
+        /**
+         * 2. Konfetti- / Goldpartikel-Canvas für den Einlöse-Moment
+         */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiAnimating = false;
+
+        function launchConfetti() {
+            const colors = ['#f5c56b', '#fff1cc', '#d99b26', '#8b5cf6', '#38bdf8', '#ffffff'];
+            const originX = window.innerWidth / 2;
+            const originY = window.innerHeight * 0.55;
+
+            for (let i = 0; i < 110; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 11 + 5;
+                confettiPieces.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity - 4,
+                    size: Math.random() * 7 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    gravity: 0.28,
+                    drag: 0.985,
+                    alpha: 1,
+                    shape: Math.random() > 0.4 ? 'rect' : 'circle'
+                });
+            }
+
+            if (!confettiAnimating) {
+                confettiAnimating = true;
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            confettiPieces = confettiPieces.filter(p => p.alpha > 0.02);
+
+            for (const p of confettiPieces) {
+                p.vx *= p.drag;
+                p.vy *= p.drag;
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.rotSpeed;
+                p.alpha -= 0.008;
+
+                cCtx.save();
+                cCtx.globalAlpha = Math.max(0, p.alpha);
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rotation * Math.PI) / 180);
+                cCtx.fillStyle = p.color;
+
+                if (p.shape === 'rect') {
+                    cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+                } else {
+                    cCtx.beginPath();
+                    cCtx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+                    cCtx.fill();
+                }
+                cCtx.restore();
+            }
+
+            if (confettiPieces.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimating = false;
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        /**
+         * 3. UI-Interaktionen (Gutschein einlösen & Code kopieren)
+         */
+        const redeemBtn = document.getElementById('redeem-btn');
+        const redeemBtnText = document.getElementById('redeem-btn-text');
+        const detailsPanel = document.getElementById('details-panel');
+        const copyBtn = document.getElementById('copy-btn');
+        const voucherCode = document.getElementById('voucher-code');
+        const toast = document.getElementById('toast');
+
+        let isOpened = false;
+        let toastTimeout;
+
+        redeemBtn.addEventListener('click', () => {
+            launchConfetti();
+            if (!isOpened) {
+                isOpened = true;
+                detailsPanel.classList.add('open');
+                redeemBtnText.textContent = 'Nochmal feiern! 🎉';
+                // Sanftes Scrollen auf kleinen Smartphone-Bildschirmen
+                setTimeout(() => {
+                    detailsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 250);
+            }
+        });
+
+        function showToast() {
+            clearTimeout(toastTimeout);
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        copyBtn.addEventListener('click', () => {
+            const codeText = voucherCode.textContent.trim();
+            // Kompatible Kopiermethode (funktioniert auch in iFrames / WhatsApp In-App-Browser)
+            const tempInput = document.createElement('textarea');
+            tempInput.value = codeText;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Kopieren fehlgeschlagen:', err);
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        // Initialisierung nach dem Laden des Fensters
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            initBgParticles();
+        });
+
+        window.onload = () => {
+            resizeCanvases();
+            initBgParticles();
+            animateBg();
+        };
+    </script>
+</body>
+</html>
