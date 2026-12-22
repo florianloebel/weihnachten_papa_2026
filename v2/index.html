@@ -24,17 +24,28 @@
   .gold{background:linear-gradient(90deg,#f5c56b,#fff1cc 35%,#d99b26 70%,#f5c56b);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:glanz 5s linear infinite}
   @keyframes glanz{to{background-position:200% 0}}
   #oeffnen{background:linear-gradient(135deg,#f5c56b,#e0a63b 50%,#d49422);box-shadow:0 10px 25px -5px #f5c56b66}
-  .box{position:relative;width:150px;height:130px;margin-top:30px;cursor:pointer;animation:wackel 2.8s ease-in-out infinite}
-  .box i{position:absolute;display:block;background:linear-gradient(90deg,transparent 42%,#f5c56b 42% 58%,transparent 58%),linear-gradient(#a81b2b,#6d0d18)}
-  .unten{left:8px;right:8px;bottom:0;height:96px;border-radius:0 0 12px 12px}
-  .deckel{left:0;right:0;top:12px;height:30px;border-radius:8px;box-shadow:0 6px 12px #0008;transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .8s}
-  .box b{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:2.6rem;transition:opacity .2s}
-  .strahl{position:absolute;left:50%;top:40px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 60px 40px #ffe7a8;opacity:0;transition:opacity .4s,transform .9s}
-  @keyframes wackel{0%,60%,100%{transform:rotate(0)}68%,84%{transform:rotate(-6deg)}76%,92%{transform:rotate(6deg)}}
-  .auf .box{animation:none}
-  .auf .deckel{transform:translate(70px,-180px) rotate(55deg);opacity:0}
-  .auf .box b{opacity:0}
-  .auf .strahl{opacity:1;transform:scale(9)}
+  .box{position:relative;width:170px;height:150px;margin-top:44px;cursor:pointer;animation:huepf 2.6s ease-in-out infinite;transform-origin:50% 100%}
+  .unten,.deckel{position:absolute;background:linear-gradient(90deg,transparent 43%,#d99b26 43%,#fff1cc 50%,#d99b26 57%,transparent 57%),linear-gradient(90deg,#7d0f1c,#c0243a 45%,#6d0d18)}
+  .unten{left:10px;right:10px;bottom:0;height:100px;border-radius:4px 4px 14px 14px;box-shadow:0 22px 30px -8px #000c,inset 0 14px 14px -8px #0009}
+  .deckel{left:0;right:0;bottom:92px;height:34px;border-radius:8px;box-shadow:0 5px 10px #0007,inset 0 2px 0 #fff4;z-index:2}
+  .deckel::before,.deckel::after{content:"";position:absolute;bottom:30px;width:46px;height:30px;border:9px solid var(--gold);border-radius:50% 50% 10% 50%}
+  .deckel::before{right:50%;transform:rotate(18deg);transform-origin:100% 100%}
+  .deckel::after{left:50%;border-radius:50% 50% 50% 10%;transform:rotate(-18deg);transform-origin:0 100%}
+  .strahl{position:absolute;left:50%;top:52px;width:560px;height:560px;margin:-280px;border-radius:50%;opacity:0;pointer-events:none;background:repeating-conic-gradient(#ffe7a866 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(#000,transparent 68%);mask:radial-gradient(#000,transparent 68%)}
+  .glut{position:absolute;left:24px;right:24px;top:40px;height:24px;border-radius:50%;background:#fff6d5;box-shadow:0 0 50px 30px #f5c56b;opacity:0}
+  #blitz{position:fixed;inset:0;pointer-events:none;z-index:12;opacity:0;background:radial-gradient(circle at 50% 42%,#fffbe8,#f5c56b 35%,transparent 75%)}
+  #blitz.an{animation:blitz 1s ease-out}
+  @keyframes blitz{35%{opacity:1}100%{opacity:0}}
+  @keyframes huepf{0%,60%,100%{transform:none}68%{transform:scale(1.06,.93)}76%{transform:translateY(-14px) rotate(-4deg)}84%{transform:rotate(3deg)}90%{transform:scale(1.03,.97)}}
+  .auf .box{animation:ruettel .6s linear forwards}
+  @keyframes ruettel{15%,45%{transform:rotate(-5deg)}30%,60%{transform:rotate(5deg)}85%{transform:scale(1.14,.82)}100%{transform:none}}
+  .auf .deckel{animation:deckel 1s .55s cubic-bezier(.15,.7,.3,1) forwards}
+  @keyframes deckel{60%{transform:translateY(-130px) rotate(-14deg);opacity:1}100%{transform:translateY(-175px) rotate(-22deg);opacity:0}}
+  .auf .glut{opacity:1;transition:opacity .2s .55s}
+  .auf .strahl{animation:strahlen 1.4s .55s ease-out forwards}
+  @keyframes strahlen{from{opacity:0;transform:scale(.1)}40%{opacity:1}to{opacity:1;transform:scale(1.5) rotate(50deg)}}
+  #start p,#start h1,#oeffnen{transition:opacity .4s}
+  #start.auf p,#start.auf h1,.auf #oeffnen{opacity:0}
   .zahl{font-size:45vw;line-height:1;color:var(--gold)}
   @media(min-width:700px){.zahl{font-size:18rem}}
   #film{padding:0;background:#000}
@@ -51,22 +62,18 @@
   iframe.an{transform:none}
   .leiste{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:none;justify-content:center;gap:10px;z-index:10;flex-wrap:wrap}
   .leiste button{padding:10px 18px;font-size:.9rem}
-  #abspann{background:#000f;z-index:15;overflow:hidden;justify-content:flex-start}
-  #rolle{animation:roll 16s linear forwards;font-size:1.2rem;line-height:2.2}
-  #rolle b{display:block;color:var(--gold);margin-top:24px}
-  @keyframes roll{from{transform:translateY(100vh)}to{transform:translateY(8vh)}}
-  #abspann button{position:absolute;bottom:24px}
   @media(prefers-reduced-motion:reduce){.box,.gold,.puls{animation:none}}
 </style>
 </head>
 <body>
 
 <canvas id="funken"></canvas>
+<div id="blitz"></div>
 
 <section id="start" class="szene an">
   <p>Streng geheim. Nur für Papa.</p>
   <div class="box" id="box" aria-hidden="true">
-    <span class="strahl"></span><i class="unten"></i><i class="deckel"></i><b>🎀</b>
+    <span class="strahl"></span><span class="glut"></span><i class="unten"></i><i class="deckel"></i>
   </div>
   <h1>Frohe Weihnachten,<br><span class="gold">Papa!</span></h1>
   <p>Santa hat da was für dich. Ton an!</p>
@@ -88,21 +95,7 @@
 
 <div id="leiste" class="leiste">
   <button id="nochmal">Nochmal ansehen</button>
-  <button id="credits" hidden>🎞 Abspann</button>
 </div>
-
-<section id="abspann" class="szene">
-  <div id="rolle">
-    <b>Regie</b>Papa
-    <b>Hauptrolle</b>Papa
-    <b>Santa Claus</b>als er selbst
-    <b>Gummihuhn</b>Uwe
-    <b>Catering</b>Plätzchen
-    <b>Hinweis</b>Kein Huhn wurde verletzt 🐔
-    <b>Frohe Weihnachten!</b>
-  </div>
-  <button id="zurueck">Zurück zum Gutschein</button>
-</section>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -162,8 +155,9 @@ $('oeffnen').onclick = () => {
   video.play().then(() => video.pause()).catch(() => {});
   $('start').classList.add('auf');
   $('oeffnen').disabled = true;
-  explosion();
-  setTimeout(countdown, 1100);
+  setTimeout(explosion, 550);                                   // Gold beim Aufspringen
+  setTimeout(() => $('blitz').classList.add('an'), 1450);      // goldener Blitz
+  setTimeout(countdown, 1800);
 };
 $('box').onclick = () => $('oeffnen').click();
 $('start-manuell').onclick = () => { $('start-manuell').style.display = 'none'; video.play(); };
@@ -176,21 +170,6 @@ $('nochmal').onclick = () => {
   $('leiste').style.display = 'none';
   film();
 };
-
-// Abspann-Button erscheint, sobald der Gutschein eingelöst wurde
-function verbinde(){
-  try {
-    frame.contentDocument.getElementById('redeem-btn')
-      .addEventListener('click', () => $('credits').hidden = false);
-  } catch(e){ $('credits').hidden = false; }
-}
-frame.addEventListener('load', verbinde);
-
-$('credits').onclick = () => {
-  zeige('abspann');
-  const r = $('rolle'); r.style.animation = 'none'; r.offsetHeight; r.style.animation = '';
-};
-$('zurueck').onclick = () => zeige('');
 
 // Schwebende Funken wie auf der Gutscheinseite, plus Goldregen beim Öffnen
 const c = $('funken'), x = c.getContext('2d');
